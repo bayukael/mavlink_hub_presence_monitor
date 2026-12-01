@@ -53,17 +53,17 @@ TEST(PresenceMonitorReport, ReportsSeparateFrequencyPerDistinctSysid)
 {
   FakeClock clock;
   auto report = makeReport(clock);
-  // SYS_ID 1: five events 250 ms apart -> the 5-timestamp window spans 1 s -> 5.0 Hz.
+  // SYS_ID 1: five events 250 ms apart -> the 5-timestamp window spans 1 s -> 4.0 Hz.
   for (int i = 0; i < 5; i++) {
     noteAndAdvance(report, 1, clock, std::chrono::milliseconds(250));
   }
-  // SYS_ID 42: five events 100 ms apart -> the window spans 0.4 s -> 12.5 Hz.
-  // The total's last five events are these -> total 12.5 Hz.
+  // SYS_ID 42: five events 100 ms apart -> the window spans 0.4 s -> 10.0 Hz.
+  // The total's last five events are these -> total 10.0 Hz.
   for (int i = 0; i < 5; i++) {
     noteAndAdvance(report, 42, clock, std::chrono::milliseconds(100));
   }
   // Each distinct SYS_ID is reported separately, keyed by its ID, plus a total.
-  EXPECT_EQ(report.build(), "|all:12.5|1:5.0|42:12.5|");
+  EXPECT_EQ(report.build(), "|all:10.0|1:4.0|42:10.0|");
 }
 
 TEST(PresenceMonitorReport, SingleEventSysidReportsZero)
@@ -88,19 +88,19 @@ TEST(PresenceMonitorReport, ListsSysidsInAscendingOrder)
   for (int i = 0; i < 5; i++) {
     noteAndAdvance(report, 2, clock, std::chrono::milliseconds(250));
   }
-  EXPECT_EQ(report.build(), "|all:5.0|2:5.0|42:5.0|");
+  EXPECT_EQ(report.build(), "|all:4.0|2:4.0|42:4.0|");
 }
 
 TEST(PresenceMonitorReport, RendersFrequencyToOneDecimalPlace)
 {
   FakeClock clock;
   auto report = makeReport(clock);
-  // SYS_ID 9: five events 300 ms apart -> the window spans 1.2 s -> 5/1.2 = 4.166... Hz,
-  // rendered to one decimal place as 4.2.
+  // SYS_ID 9: five events 300 ms apart -> the window spans 1.2 s -> 4/1.2 = 3.333... Hz,
+  // rendered to one decimal place as 3.3.
   for (int i = 0; i < 5; i++) {
     noteAndAdvance(report, 9, clock, std::chrono::milliseconds(300));
   }
-  EXPECT_EQ(report.build(), "|all:4.2|9:4.2|");
+  EXPECT_EQ(report.build(), "|all:3.3|9:3.3|");
 }
 
 TEST(PresenceMonitorReport, ReadingDoesNotResetTheWindow)
@@ -110,9 +110,9 @@ TEST(PresenceMonitorReport, ReadingDoesNotResetTheWindow)
   for (int i = 0; i < 5; i++) {
     noteAndAdvance(report, 2, clock, std::chrono::milliseconds(250));
   }
-  EXPECT_EQ(report.build(), "|all:5.0|2:5.0|");
+  EXPECT_EQ(report.build(), "|all:4.0|2:4.0|");
   // Reading the report leaves the window unchanged; the same rate is reported again.
-  EXPECT_EQ(report.build(), "|all:5.0|2:5.0|");
+  EXPECT_EQ(report.build(), "|all:4.0|2:4.0|");
 }
 
 TEST(PresenceMonitorReport, NoteAndBuildAreThreadSafe)
