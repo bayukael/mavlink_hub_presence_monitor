@@ -3,8 +3,8 @@
 #include <mavlink_hub_sdk/agent/Agent.h>
 #include <mavlink_hub_sdk/manager_resource_requester/IManagerResourceRequester.h>
 
-#include "PerSysidFrequencyReport.h"
 #include "PresenceMonitorConfig.h"
+#include "PresenceMonitorReport.h"
 
 #include <memory>
 

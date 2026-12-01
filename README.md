@@ -22,36 +22,36 @@ Grouping by `SYS_ID` matters because on a future UDP endpoint shared with QGroun
 MAVLink endpoint (listener thread)
         │ every decoded incoming message  (packet.msg)
         ▼
-PresenceMonitorAgent listener callback ──► PerSysidFrequencyReport::note(packet.msg.sysid)
+PresenceMonitorAgent listener callback ──► PresenceMonitorReport::note(packet.msg.sysid)
         │                                  (creates a counter per distinct SYS_ID + one total)
         ▼
-Agent::report() ──► PerSysidFrequencyReport::build()  (single-line per-SYS_ID frequency report)
+Agent::report() ──► PresenceMonitorReport::build()  (single-line per-SYS_ID frequency report)
 ```
 
 - `PresenceMonitorAgent::doStart()` requests the Mavlink endpoint by name (`IManagerResourceRequester::requestMavlinkEndpoint`), then registers an incoming-message listener (`IMavlinkEndpointUser::createListener`). The returned `MavlinkEndpointToken` is kept alive for the agent's lifetime and released in `doStop()`.
-- The endpoint invokes the listener callback on its own thread, so no separate receive thread is needed. Because `PerSysidFrequencyReport` is thread-safe, the callback (`note`) and a report request (`build`) can run on different threads safely.
-- `PerSysidFrequencyReport` reuses the same `FrequencyCounter` sliding-window rate measurement used by `mavlink_hub_gz_agent` (thread-safe, injectable clock); the only delta over a single counter is a mutex-guarded map of counters keyed by `sysid`.
+- The endpoint invokes the listener callback on its own thread, so no separate receive thread is needed. Because `PresenceMonitorReport` is thread-safe, the callback (`note`) and a report request (`build`) can run on different threads safely.
+- `PresenceMonitorReport` reuses the same `FrequencyCounter` sliding-window rate measurement used by `mavlink_hub_gz_agent` (thread-safe, injectable clock); the only delta over a single counter is a mutex-guarded map of counters keyed by `sysid`.
 
-All plugin types (`PresenceMonitorAgent`, `PresenceMonitorConfig`, `PresenceMonitorAgentDefinition`, `PerSysidFrequencyReport`, `FrequencyCounter`) live in the `pendarlab::app::mavlink_hub::plugin` namespace, reflecting that this repository is an application-side mavlink_hub plugin rather than part of the SDK.
+All plugin types (`PresenceMonitorAgent`, `PresenceMonitorConfig`, `PresenceMonitorAgentDefinition`, `PresenceMonitorReport`, `FrequencyCounter`) live in the `pendarlab::app::mavlink_hub::plugin` namespace, reflecting that this repository is an application-side mavlink_hub plugin rather than part of the SDK.
 
 ## Report
 
-`PresenceMonitorAgent` overrides the SDK `Agent`'s `report()` with a single-line frequency report. It is built by `PerSysidFrequencyReport` from the total incoming rate and one rate per distinct `SYS_ID` that has produced traffic.
+`PresenceMonitorAgent` overrides the SDK `Agent`'s `report()` with a single-line frequency report. It is built by `PresenceMonitorReport` from the total incoming rate and one rate per distinct `SYS_ID` that has produced traffic.
 
-Format: a single line of `key=value` pairs separated by `|`. Rates are **integer** Hz, rounded to the nearest integer (a stream with no measurable traffic reads `0`).
-
-```
-total=<total_hz>|sysid <id>=<freq_hz>|...
-```
-
-- `total` is the incoming-message frequency over all messages, regardless of `SYS_ID`.
-- Each `sysid <id>=...` entry is the incoming frequency attributed to that sender. `SYS_ID`s are listed in ascending order.
-- Only `SYS_ID`s that have produced at least one message appear. A `SYS_ID` seen once reads `0` (a single timestamp has no span to measure).
-
-For example:
+Format: a single line of `|key:value|` segments separated by `|`. Rates are **Hz with one decimal place** (a stream with no measurable traffic reads `0.0`).
 
 ```
-total=50|sysid 1=30|sysid 42=17|sysid 255=3
+|all:<total_hz>|<sysid>:<freq_hz>|...
+```
+
+- `all` is the incoming-message frequency over all messages, regardless of `SYS_ID`.
+- Each `<sysid>:<freq_hz>` entry is the incoming frequency attributed to that sender. `SYS_ID`s are listed in ascending order.
+- Only `SYS_ID`s that have produced at least one message appear. A `SYS_ID` seen once reads `0.0` (a single timestamp has no span to measure).
+
+For example, the following means a total of 30.5 Hz, with 23.5 Hz from SYS_ID 1 and 6.5 Hz from SYS_ID 122:
+
+```
+|all:30.5|1:23.5|122:6.5|
 ```
 
 Each rate is measured over a sliding window of the five most recent events, so the report always reflects recent activity. Reading the report does not reset the window.
@@ -92,13 +92,13 @@ The build compiles four GoogleTest executables:
 ```bash
 ctest --test-dir build
 # or run each directly:
-./build/PerSysidFrequencyReportTest
+./build/PresenceMonitorReportTest
 ./build/PresenceMonitorAgentDefinitionParseConfigTest
 ./build/PresenceMonitorAgentReportTest
 ./build/PresenceMonitorAgentListenerTest
 ```
 
-`PerSysidFrequencyReportTest` verifies the per-`SYS_ID` accounting, the report format, and thread-safety using the injectable clock (deterministic frequencies, plus concurrent `note`/`build`). `PresenceMonitorAgentListenerTest` drives a mocked endpoint user with real incoming packets and verifies the agent starts, wires a listener, and counts every message by its sender `SYS_ID`.
+`PresenceMonitorReportTest` verifies the per-`SYS_ID` accounting, the report format, and thread-safety using the injectable clock (deterministic frequencies, plus concurrent `note`/`build`). `PresenceMonitorAgentListenerTest` drives a mocked endpoint user with real incoming packets and verifies the agent starts, wires a listener, and counts every message by its sender `SYS_ID`.
 
 ### Making the plugin available to mavlink_hub
 

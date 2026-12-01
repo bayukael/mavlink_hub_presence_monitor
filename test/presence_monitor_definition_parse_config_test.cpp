@@ -17,7 +17,7 @@ namespace pendarlab::app::mavlink_hub::plugin
   {
     auto result = def.parseConfig({});
 
-    EXPECT_FALSE(result.ok());
+    EXPECT_EQ(result.ok(), false);
     EXPECT_EQ(result.parsed, nullptr);
   }
 
@@ -25,15 +25,15 @@ namespace pendarlab::app::mavlink_hub::plugin
   {
     auto result = def.parseConfig({{"mavlink_endpoint_name", "pixhawk_serial"}});
 
-    EXPECT_TRUE(result.ok());
-    EXPECT_NE(result.parsed, nullptr);
+    EXPECT_EQ(result.ok(), true);
+    EXPECT_EQ(result.parsed == nullptr, false);
   }
 
   TEST(PresenceMonitorAgentDefinitionParseConfig, ParsesEndpointName)
   {
     auto result = def.parseConfig({{"mavlink_endpoint_name", "udp_link"}});
 
-    ASSERT_TRUE(result.ok());
+    ASSERT_EQ(result.ok(), true);
     const auto* config = static_cast<const PresenceMonitorConfig*>(result.parsed.get());
     EXPECT_EQ(config->mavlink_endpoint_name, "udp_link");
   }

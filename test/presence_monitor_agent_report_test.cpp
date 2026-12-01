@@ -39,21 +39,21 @@ TEST(PresenceMonitorAgentReport, OverridesTheSdkDefaultReport)
 {
   PresenceMonitorAgent agent(makeConfig(), std::make_unique<NullResourceRequester>());
   // The SDK default indicates "no report"; the presence monitor carries real content.
-  EXPECT_NE(agent.report(), "agent does not implement a report");
+  EXPECT_EQ(agent.report() == "agent does not implement a report", false);
 }
 
 TEST(PresenceMonitorAgentReport, ReportsTotalZeroBeforeAnyTraffic)
 {
   PresenceMonitorAgent agent(makeConfig(), std::make_unique<NullResourceRequester>());
   // No messages have flowed, so the report is just a zero total with no per-SYS_ID entries.
-  EXPECT_EQ(agent.report(), "total=0");
+  EXPECT_EQ(agent.report(), "|all:0.0|");
 }
 
 TEST(PresenceMonitorAgentReport, ReportIsASingleLine)
 {
   PresenceMonitorAgent agent(makeConfig(), std::make_unique<NullResourceRequester>());
   const std::string text = agent.report();
-  EXPECT_EQ(text.find('\n'), std::string::npos);
-  EXPECT_EQ(text.find('\r'), std::string::npos);
-  EXPECT_FALSE(text.empty());
+  EXPECT_EQ(text.find('\n') == std::string::npos, true);
+  EXPECT_EQ(text.find('\r') == std::string::npos, true);
+  EXPECT_EQ(text.empty(), false);
 }

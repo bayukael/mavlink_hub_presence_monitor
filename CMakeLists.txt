@@ -10,7 +10,7 @@ find_package(PendarlabMavlinkHubSdk 1.0.0 REQUIRED)
 add_library(MavlinkHubPresenceMonitor SHARED
   src/PresenceMonitorAgent.cpp
   src/PresenceMonitorAgentDefinition.cpp
-  src/PerSysidFrequencyReport.cpp
+  src/PresenceMonitorReport.cpp
   src/FrequencyCounter.cpp
 )
 target_include_directories(MavlinkHubPresenceMonitor PRIVATE
@@ -25,18 +25,18 @@ find_package(GTest CONFIG REQUIRED)
 
 enable_testing()
 
-add_executable(PerSysidFrequencyReportTest
-  test/per_sysid_frequency_report_test.cpp
+add_executable(PresenceMonitorReportTest
+  test/presence_monitor_report_test.cpp
 )
-target_include_directories(PerSysidFrequencyReportTest PRIVATE
+target_include_directories(PresenceMonitorReportTest PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
-target_link_libraries(PerSysidFrequencyReportTest
+target_link_libraries(PresenceMonitorReportTest
   PRIVATE MavlinkHubPresenceMonitor
   PRIVATE pendarlab::MavlinkHubSdk
   PRIVATE GTest::gtest_main
 )
-add_test(NAME PerSysidFrequencyReportTest COMMAND PerSysidFrequencyReportTest)
+add_test(NAME PresenceMonitorReportTest COMMAND PresenceMonitorReportTest)
 
 add_executable(PresenceMonitorAgentDefinitionParseConfigTest
   test/presence_monitor_definition_parse_config_test.cpp

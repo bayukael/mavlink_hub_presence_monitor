@@ -79,10 +79,10 @@ TEST(PresenceMonitorAgentListener, StartWiresAListenerOnTheRequestedEndpoint)
   auto requester = std::make_unique<MockRequester>(std::move(endpoint_user));
 
   PresenceMonitorAgent agent(makeConfig(), std::move(requester));
-  EXPECT_TRUE(agent.start());
+  EXPECT_EQ(agent.start(), true);
   // The agent must have requested the endpoint and registered a listener callback on it.
-  EXPECT_NE(user_ptr->callback, nullptr);
-  EXPECT_TRUE(agent.stop());
+  EXPECT_EQ(user_ptr->callback == nullptr, false);
+  EXPECT_EQ(agent.stop(), true);
 }
 
 TEST(PresenceMonitorAgentListener, CountsEveryMessageBySenderSysid)
@@ -92,8 +92,8 @@ TEST(PresenceMonitorAgentListener, CountsEveryMessageBySenderSysid)
   auto requester = std::make_unique<MockRequester>(std::move(endpoint_user));
 
   PresenceMonitorAgent agent(makeConfig(), std::move(requester));
-  ASSERT_TRUE(agent.start());
-  ASSERT_NE(user_ptr->callback, nullptr);
+  ASSERT_EQ(agent.start(), true);
+  ASSERT_EQ(user_ptr->callback == nullptr, false);
 
   // Feed the listener a mix of HEARTBEAT (id 0) and other message types from two SYS_IDs.
   // Nothing is filtered: every message type is counted.
@@ -107,11 +107,11 @@ TEST(PresenceMonitorAgentListener, CountsEveryMessageBySenderSysid)
 
   // All three messages are accounted and grouped by SYS_ID, so both SYS_IDs appear.
   const std::string text = agent.report();
-  EXPECT_NE(text.find("sysid 1="), std::string::npos);
-  EXPECT_NE(text.find("sysid 42="), std::string::npos);
+  EXPECT_EQ(text.find("|1:") != std::string::npos, true);
+  EXPECT_EQ(text.find("|42:") != std::string::npos, true);
 
   bool ok = agent.stop();
-  EXPECT_TRUE(ok);
+  EXPECT_EQ(ok, true);
 }
 
 TEST(PresenceMonitorAgentListener, StartFailsWhenTheEndpointIsUnavailable)
@@ -119,5 +119,5 @@ TEST(PresenceMonitorAgentListener, StartFailsWhenTheEndpointIsUnavailable)
   // A requester that returns no endpoint user: doStart() must fail cleanly.
   auto requester = std::make_unique<MockRequester>(nullptr);
   PresenceMonitorAgent agent(makeConfig(), std::move(requester));
-  EXPECT_FALSE(agent.start());
+  EXPECT_EQ(agent.start(), false);
 }

@@ -17,7 +17,7 @@ namespace pendarlab::app::mavlink_hub::plugin
     std::unique_ptr<IMavlinkEndpointUser> endpoint_user;
     // The accounting/report must exist before the listener so the callback can note
     // messages as soon as the listener is registered.
-    PerSysidFrequencyReport report;
+    PresenceMonitorReport report;
     std::unique_ptr<pendarlab::lib::comm::MavlinkEndpointToken> listener;
   };
 
