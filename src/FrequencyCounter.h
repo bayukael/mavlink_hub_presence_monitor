@@ -43,7 +43,8 @@ namespace pendarlab::app::mavlink_hub::plugin
     void note();
 
     /** @return the event rate in Hertz over the current sliding window: the number of
-        stored timestamps divided by the time between the newest and oldest of them.
+        intervals between the stored timestamps (one less than their count) divided by
+        the time between the newest and oldest of them.
         Returns 0.0 when fewer than two timestamps are stored (no measurable span). */
     double frequency();
 
