@@ -137,3 +137,7 @@ The flat key/value form below is exactly the agent config `mavlink_hub` feeds th
 ```
 
 The agent connects to the `pixhawk_serial` endpoint and reports the incoming message frequency per distinct sender `SYS_ID` (plus the total) through `Agent::report()`.
+
+## License
+
+This repository is released under the BSD 3-Clause License (SPDX: `BSD-3-Clause`). The full terms are in [`LICENSE`](./LICENSE).
